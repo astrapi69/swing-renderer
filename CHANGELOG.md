@@ -1,7 +1,33 @@
 ## Change log
 ----------------------
 
-Version 3.2-SNAPSHOT
+Version 3.3
+-------------
+
+FIXED:
+
+- `NewGenericBaseTreeNodeCellRenderer` shows the icon of a leaf: a leaf takes `selectedIconPath` when it is
+  selected and set, else `iconPath` when set, else the default leaf icon, as the documentation of
+  `GenericTreeElement.iconPath` promises (#24)
+- a tree element whose icon path names no resource no longer makes the renderer throw a
+  `NullPointerException`: the default icon is shown instead, and the failed lookup is remembered so it is
+  not retried on every paint. A tree holding such an element could not be painted before (#24)
+
+CHANGED:
+
+- releases go to Maven Central through the Central Portal, as in the rest of the family: the
+  `com.gradleup.nmcp` plugin uploads, the maintainer releases each deployment in the Portal, and a
+  `RELEASE-*` tag runs the publish workflow, which signs with the signing subkey that the secret
+  `GPG_KEY_ID` names (#18)
+- dependencies raised: swing-base-components 5.1 -> 5.2.1, and for the tests file-worker 17.2 -> 21.1 and
+  silly-io 3.6 -> 5.0
+- a test class that leaves no result now fails the build (#11)
+- the GitHub Actions are pinned by their commit, the Gradle dependency graph is submitted to GitHub, and a
+  pre-commit hook refuses a commit whose files Spotless would format (#1, #3)
+- the README links and the funding text were brought up to date; the template's `HELP.md` and the
+  OSSRH credentials are gone (#7, #9, #15)
+
+Version 3.2
 -------------
 
 ADDED:

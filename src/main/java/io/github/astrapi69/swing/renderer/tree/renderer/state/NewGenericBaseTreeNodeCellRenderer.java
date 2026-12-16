@@ -36,7 +36,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import io.github.astrapi69.gen.tree.BaseTreeNode;
 import io.github.astrapi69.icon.ImageIconFactory;
-import io.github.astrapi69.icon.StringIcon;
 import io.github.astrapi69.swing.renderer.tree.GenericTreeElement;
 
 /**
@@ -76,9 +75,13 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 			switch (renderState)
 			{
 				case LEAF :
+					treeLabel.setIcon(customTreeIcon == null ? getLeafIcon() : customTreeIcon);
+					break;
 				case SELECTED_LEAF :
 				case SELECTED_FOCUSED_LEAF :
-					treeLabel.setIcon(getLeafIcon());
+					treeLabel.setIcon(selectedTreeIcon == null
+						? customTreeIcon == null ? getLeafIcon() : customTreeIcon
+						: selectedTreeIcon);
 					break;
 				case SELECTED_NODE :
 				case SELECTED_FOCUSED_NODE :
@@ -119,28 +122,12 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 	 *
 	 * @param value
 	 *            the value
-	 * @return the icon
+	 * @return the icon of the icon path of the given value or null if the value has no icon path or
+	 *         the icon path names no resource, so that the caller shows its default icon
 	 */
 	protected Icon initializeCustomTreeIcon(GenericTreeElement<T> value)
 	{
-		String iconPath = value.getIconPath();
-		if (!iconCacheMap.containsKey(iconPath))
-		{
-			if (StringUtils.isNotEmpty(iconPath))
-			{
-				Icon customTreeIcon;
-				try
-				{
-					customTreeIcon = ImageIconFactory.newImageIcon(iconPath);
-				}
-				catch (Exception e)
-				{
-					customTreeIcon = new StringIcon(this, value.getName());
-				}
-				iconCacheMap.put(iconPath, customTreeIcon);
-			}
-		}
-		return iconCacheMap.get(iconPath);
+		return loadCachedIcon(value.getIconPath());
 	}
 
 	/**
@@ -148,28 +135,54 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 	 *
 	 * @param value
 	 *            the value
-	 * @return the icon
+	 * @return the icon of the selected icon path of the given value or null if the value has no
+	 *         selected icon path or the path names no resource, so that the caller shows another
+	 *         icon
 	 */
 	protected Icon initializeSelectedTreeIcon(GenericTreeElement<T> value)
 	{
-		String selectedIconPath = value.getSelectedIconPath();
-		if (!iconCacheMap.containsKey(selectedIconPath))
+		return loadCachedIcon(value.getSelectedIconPath());
+	}
+
+	/**
+	 * Loads the icon of the given path once and keeps the result, a path that names no resource
+	 * included, so that a missing resource is not looked up again for every paint of a cell
+	 *
+	 * @param iconPath
+	 *            the icon path
+	 * @return the icon or null if the path is empty or names no resource
+	 */
+	private Icon loadCachedIcon(String iconPath)
+	{
+		if (StringUtils.isEmpty(iconPath))
 		{
-			if (StringUtils.isNotEmpty(selectedIconPath))
-			{
-				Icon customTreeIcon;
-				try
-				{
-					customTreeIcon = ImageIconFactory.newImageIcon(selectedIconPath);
-				}
-				catch (Exception e)
-				{
-					customTreeIcon = new StringIcon(this, value.getName());
-				}
-				iconCacheMap.put(selectedIconPath, customTreeIcon);
-			}
+			return null;
 		}
-		return iconCacheMap.get(selectedIconPath);
+		if (!iconCacheMap.containsKey(iconPath))
+		{
+			iconCacheMap.put(iconPath, loadIcon(iconPath));
+		}
+		return iconCacheMap.get(iconPath);
+	}
+
+	/**
+	 * Loads the icon of the given path
+	 *
+	 * @param iconPath
+	 *            the icon path
+	 * @return the icon or null if the path names no resource or the resource cannot be read as an
+	 *         image
+	 */
+	private Icon loadIcon(String iconPath)
+	{
+		try
+		{
+			return ImageIconFactory.newImageIcon(iconPath);
+		}
+		catch (RuntimeException e)
+		{
+			return null;
+		}
 	}
 
 	/**

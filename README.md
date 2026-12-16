@@ -105,6 +105,28 @@ Release version numbers will be incremented in the following format:
 
 For detailed information on versioning you can visit the [wiki page](https://github.com/lightblueseas/mvn-parent-projects/wiki/Semantic-Versioning).
 
+## Releasing
+
+What a release consists of, in the order it is run:
+
+1. **One pull request** with the CHANGELOG entry and `projectVersion` without `-SNAPSHOT`
+   (`docs: changelog for vX.Y, and the version that carries it`), the build green on it.
+2. **The release gate** on the head of that pull request: the family's `library-gate.yml` in
+   [astrapi69/astrapi69](https://github.com/astrapi69/astrapi69), started by `workflow_dispatch`, once per
+   consumer (swing-tree-component and mystic-crypt-ui), each building and testing against the candidate.
+3. **Tag the merge commit** `RELEASE-X.Y` (`make tag-release CONFIRM=yes`, which refuses a `-SNAPSHOT`
+   version) and push the tag. `publish.yml` uploads to the Central Portal, where the maintainer releases
+   the deployment. A pushed tag is never moved or deleted; a failed run is fixed on the branch and re-run.
+4. **`master` follows the release**: a fast-forward onto the tag where `master` is an ancestor,
+   `git push origin "RELEASE-X.Y^{}:master"`, else a merge of the tag; never a force push, and
+   `git diff RELEASE-X.Y master` stays empty.
+5. **Verify on Central**: the pom, the jar and their `.asc`, and `gpg --verify` reporting the signing
+   subkey.
+6. **GitHub release** from the CHANGELOG entry, published after the verification.
+7. **Open the next cycle**: `projectVersion` to the next `-SNAPSHOT`, with an empty CHANGELOG heading.
+8. **Bump drafts in the consumers**: in every repository of the family that declares swing-renderer, a
+   draft pull request that raises it to the release, so that a break shows the day the release appears.
+
 ## Want to Help and improve it? ###
 
 The source code for swing-renderer are on GitHub. Please feel free to fork and send pull requests!

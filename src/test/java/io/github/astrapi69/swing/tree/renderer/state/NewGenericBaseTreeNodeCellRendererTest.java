@@ -24,9 +24,10 @@
  */
 package io.github.astrapi69.swing.tree.renderer.state;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import javax.swing.Icon;
 import javax.swing.JLabel;
@@ -39,9 +40,8 @@ import io.github.astrapi69.swing.renderer.tree.GenericTreeElement;
 import io.github.astrapi69.swing.renderer.tree.renderer.state.NewGenericBaseTreeNodeCellRenderer;
 
 /**
- * Pins today's behaviour of {@link NewGenericBaseTreeNodeCellRenderer} for the icon of a tree
- * element: a leaf ignores its icon paths, and a path that names no resource makes the render call
- * throw.
+ * Tests that {@link NewGenericBaseTreeNodeCellRenderer} shows the icon of a tree element for a leaf
+ * as well as for a node, and falls back to the default icon for a path that names no resource.
  */
 class NewGenericBaseTreeNodeCellRendererTest
 {
@@ -67,12 +67,25 @@ class NewGenericBaseTreeNodeCellRendererTest
 	}
 
 	@Test
-	void leafWithIconPath_showsDefaultLeafIcon_notTheIcon()
+	void leafWithIconPath_showsThatIcon_whenNotSelected()
 	{
-		assertSame(renderer.getLeafIcon(), render("leaf", ICON_PATH, null, true, false).getIcon());
-		assertSame(renderer.getLeafIcon(), render("leaf", ICON_PATH, null, true, true).getIcon());
-		assertSame(renderer.getLeafIcon(),
-			render("leaf", ICON_PATH, SELECTED_ICON_PATH, true, true).getIcon());
+		Icon icon = render("leaf", ICON_PATH, null, true, false).getIcon();
+		assertNotSame(renderer.getLeafIcon(), icon);
+		assertEquals(ICON_WIDTH, icon.getIconWidth());
+	}
+
+	@Test
+	void leafWithIconPath_showsThatIcon_whenSelectedAndNoSelectedIconPath()
+	{
+		Icon icon = render("leaf", ICON_PATH, null, true, true).getIcon();
+		assertEquals(ICON_WIDTH, icon.getIconWidth());
+	}
+
+	@Test
+	void leafWithSelectedIconPath_showsSelectedIcon_whenSelected()
+	{
+		Icon icon = render("leaf", ICON_PATH, SELECTED_ICON_PATH, true, true).getIcon();
+		assertEquals(SELECTED_ICON_WIDTH, icon.getIconWidth());
 	}
 
 	@Test
@@ -89,22 +102,32 @@ class NewGenericBaseTreeNodeCellRendererTest
 	}
 
 	@Test
-	void nodeWithSelectedIconPath_showsSelectedIcon_whenSelected()
+	void leafWithMissingResource_fallsBackToDefaultLeafIcon_whenNameIsNull()
 	{
-		Icon icon = render("node", ICON_PATH, SELECTED_ICON_PATH, false, true).getIcon();
-		assertEquals(SELECTED_ICON_WIDTH, icon.getIconWidth());
+		JLabel label = assertDoesNotThrow(() -> render(null, MISSING_ICON_PATH, null, true, false));
+		assertSame(renderer.getLeafIcon(), label.getIcon());
 	}
 
 	@Test
-	void pathThatNamesNoResource_throws_forLeafAndNode()
+	void nodeWithMissingResource_fallsBackToDefaultOpenIcon_whenNameIsNull()
 	{
-		assertThrows(NullPointerException.class,
-			() -> render(null, MISSING_ICON_PATH, null, true, false));
-		assertThrows(NullPointerException.class,
+		JLabel label = assertDoesNotThrow(
 			() -> render(null, MISSING_ICON_PATH, null, false, false));
-		assertThrows(NullPointerException.class,
+		assertSame(renderer.getOpenIcon(), label.getIcon());
+	}
+
+	@Test
+	void nodeWithMissingResource_fallsBackToDefaultOpenIcon_whenNameIsSet()
+	{
+		JLabel label = assertDoesNotThrow(
 			() -> render("node", MISSING_ICON_PATH, MISSING_ICON_PATH, false, true));
-		assertThrows(NullPointerException.class,
-			() -> render("leaf", ICON_PATH, MISSING_ICON_PATH, true, true));
+		assertSame(renderer.getOpenIcon(), label.getIcon());
+	}
+
+	@Test
+	void leafWithMissingSelectedResource_showsTheIcon_whenSelected()
+	{
+		Icon icon = render("leaf", ICON_PATH, MISSING_ICON_PATH, true, true).getIcon();
+		assertEquals(ICON_WIDTH, icon.getIconWidth());
 	}
 }

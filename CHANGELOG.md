@@ -13,6 +13,12 @@ FIXED:
   `getLabelForeground()` return null now, for the color of the look and feel; a subclass that overrides
   them keeps its own colors. The labels of a disabled tree are drawn disabled (#29)
 
+CHANGED:
+
+- dependencies raised: commons-lang3 3.20.0 -> 3.22.0, component-model 2 -> 2.1, data-api 5 -> 5.1, gen-tree
+  11.1 -> 11.1.2, icon-img-extensions 4.1 -> 4.2, swing-base-components 5.2.1 -> 5.3.1 and tree-api 2.1 -> 2.2.1;
+  the tests run on JUnit 6.1.3, from the milestone 5.11.0-M2
+
 Version 3.3
 -------------
 

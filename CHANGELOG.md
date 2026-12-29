@@ -4,6 +4,15 @@
 Version 3.4-SNAPSHOT
 -------------
 
+FIXED:
+
+- `NewGenericBaseTreeNodeCellRenderer` draws its labels as the tree of the JDK does: in the colors of the
+  current look and feel, one that is set later included, and with the background of the selection. Up to
+  3.3 a selected label was blue and every other one black in every look and feel, which could hardly be
+  read in a dark one, nor a selected label in Nimbus. `getSelectedLabelForeground()` and
+  `getLabelForeground()` return null now, for the color of the look and feel; a subclass that overrides
+  them keeps its own colors. The labels of a disabled tree are drawn disabled (#29)
+
 Version 3.3
 -------------
 

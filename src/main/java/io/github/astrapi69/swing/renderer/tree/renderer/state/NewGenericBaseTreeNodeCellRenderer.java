@@ -31,6 +31,7 @@ import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JTree;
+import javax.swing.tree.DefaultTreeCellRenderer;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -62,12 +63,12 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 	protected JLabel initialize(JTree tree, BaseTreeNode<GenericTreeElement<T>, K> treeNode,
 		boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus)
 	{
-		JLabel treeLabel = new JLabel("");
-		String displayValue = treeNode.getDisplayValue();
-		treeLabel.setText(displayValue);
 		GenericTreeElement<T> value = treeNode.getValue();
 		if (value != null)
 		{
+			String displayValue = treeNode.getDisplayValue();
+			JLabel treeLabel = newTreeLabel(tree, displayValue, selected, expanded, leaf, row,
+				hasFocus);
 			TreeCellRendererState renderState = TreeCellRendererState.getRenderState(
 				treeNode.isLeaf(), selected, expanded, hasFocus, treeNode.hasChildren());
 			Icon customTreeIcon = initializeCustomTreeIcon(value);
@@ -109,7 +110,11 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 			{
 				treeLabel.setText("");
 			}
-			treeLabel.setForeground(selected ? getSelectedLabelForeground() : getLabelForeground());
+			Color labelForeground = selected ? getSelectedLabelForeground() : getLabelForeground();
+			if (labelForeground != null)
+			{
+				treeLabel.setForeground(labelForeground);
+			}
 
 			treeLabel.setToolTipText(displayValue);
 			return treeLabel;
@@ -210,22 +215,58 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 	}
 
 	/**
-	 * Returns the color if the tree node is selected
+	 * Creates the label of a tree node as the tree of the JDK draws it: with the colors of the
+	 * current look and feel, and with the background of the selection, which some looks and feels
+	 * leave to the label. The caller sets the icon; the one for a disabled tree is made from it,
+	 * not from the icon of the look and feel
 	 *
-	 * @return the color if the tree node is selected
+	 * @param tree
+	 *            the tree
+	 * @param displayValue
+	 *            the text of the label
+	 * @param selected
+	 *            the flag if the tree node is selected
+	 * @param expanded
+	 *            the flag if the tree node is expanded
+	 * @param leaf
+	 *            the flag if the tree node is a leaf
+	 * @param row
+	 *            the row
+	 * @param hasFocus
+	 *            the flag if the tree node has the focus
+	 * @return the new label
 	 */
-	protected Color getSelectedLabelForeground()
+	private JLabel newTreeLabel(JTree tree, String displayValue, boolean selected, boolean expanded,
+		boolean leaf, int row, boolean hasFocus)
 	{
-		return Color.blue;
+		DefaultTreeCellRenderer treeLabel = new DefaultTreeCellRenderer();
+		treeLabel.getTreeCellRendererComponent(tree, "", selected, expanded, leaf, row, hasFocus);
+		treeLabel.setText(displayValue);
+		treeLabel.setDisabledIcon(null);
+		return treeLabel;
 	}
 
 	/**
-	 * Returns the color if the tree node is not selected
+	 * Returns the color of the label if the tree node is selected. A subclass that wants another
+	 * color than the look and feel overrides this method
 	 *
-	 * @return the color if the tree node is not selected
+	 * @return the color of the label if the tree node is selected, or null, as here, for the color
+	 *         of the current look and feel
+	 */
+	protected Color getSelectedLabelForeground()
+	{
+		return null;
+	}
+
+	/**
+	 * Returns the color of the label if the tree node is not selected. A subclass that wants
+	 * another color than the look and feel overrides this method
+	 *
+	 * @return the color of the label if the tree node is not selected, or null, as here, for the
+	 *         color of the current look and feel
 	 */
 	protected Color getLabelForeground()
 	{
-		return Color.black;
+		return null;
 	}
 }

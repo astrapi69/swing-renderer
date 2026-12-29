@@ -31,7 +31,6 @@ import java.util.Map;
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JTree;
-import javax.swing.tree.DefaultTreeCellRenderer;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -212,38 +211,6 @@ public class NewGenericBaseTreeNodeCellRenderer<T, K>
 	public Icon getClosedIcon()
 	{
 		return renderer.getClosedIcon();
-	}
-
-	/**
-	 * Creates the label of a tree node as the tree of the JDK draws it: with the colors of the
-	 * current look and feel, and with the background of the selection, which some looks and feels
-	 * leave to the label. The caller sets the icon; the one for a disabled tree is made from it,
-	 * not from the icon of the look and feel
-	 *
-	 * @param tree
-	 *            the tree
-	 * @param displayValue
-	 *            the text of the label
-	 * @param selected
-	 *            the flag if the tree node is selected
-	 * @param expanded
-	 *            the flag if the tree node is expanded
-	 * @param leaf
-	 *            the flag if the tree node is a leaf
-	 * @param row
-	 *            the row
-	 * @param hasFocus
-	 *            the flag if the tree node has the focus
-	 * @return the new label
-	 */
-	private JLabel newTreeLabel(JTree tree, String displayValue, boolean selected, boolean expanded,
-		boolean leaf, int row, boolean hasFocus)
-	{
-		DefaultTreeCellRenderer treeLabel = new DefaultTreeCellRenderer();
-		treeLabel.getTreeCellRendererComponent(tree, "", selected, expanded, leaf, row, hasFocus);
-		treeLabel.setText(displayValue);
-		treeLabel.setDisabledIcon(null);
-		return treeLabel;
 	}
 
 	/**

@@ -98,10 +98,9 @@ public class AbstractBaseTreeNodeCellRenderer<T, K> extends DefaultTreeCellRende
 	protected JLabel initialize(JTree tree, BaseTreeNode<T, K> userObject, boolean selected,
 		boolean expanded, boolean leaf, int row, boolean hasFocus)
 	{
-		JLabel treeLabel = new JLabel("init-tree-label");
 		BaseTreeNode<T, K> treeNode = userObject;
-		String displayValue = treeNode.getDisplayValue();
-		treeLabel.setText(displayValue);
+		JLabel treeLabel = newTreeLabel(tree, treeNode.getDisplayValue(), selected, expanded, leaf,
+			row, hasFocus);
 		if (treeNode.isLeaf())
 		{
 			treeLabel.setIcon(getLeafIcon());
@@ -117,6 +116,40 @@ public class AbstractBaseTreeNodeCellRenderer<T, K> extends DefaultTreeCellRende
 				treeLabel.setIcon(getClosedIcon());
 			}
 		}
+		return treeLabel;
+	}
+
+	/**
+	 * Creates the label of a tree node as the tree of the JDK draws it: with the colors of the
+	 * current look and feel, and with the background of the selection, which some looks and feels
+	 * leave to the label. A label that is not selected shows the background of the tree, whichever
+	 * color it was given. The caller sets the icon; the one for a disabled tree is made from it,
+	 * not from the icon of the look and feel
+	 *
+	 * @param tree
+	 *            the tree
+	 * @param displayValue
+	 *            the text of the label
+	 * @param selected
+	 *            the flag if the tree node is selected
+	 * @param expanded
+	 *            the flag if the tree node is expanded
+	 * @param leaf
+	 *            the flag if the tree node is a leaf
+	 * @param row
+	 *            the row
+	 * @param hasFocus
+	 *            the flag if the tree node has the focus
+	 * @return the new label
+	 */
+	JLabel newTreeLabel(JTree tree, String displayValue, boolean selected, boolean expanded,
+		boolean leaf, int row, boolean hasFocus)
+	{
+		DefaultTreeCellRenderer treeLabel = new DefaultTreeCellRenderer();
+		treeLabel.setBackgroundNonSelectionColor(null);
+		treeLabel.getTreeCellRendererComponent(tree, "", selected, expanded, leaf, row, hasFocus);
+		treeLabel.setText(displayValue);
+		treeLabel.setDisabledIcon(null);
 		return treeLabel;
 	}
 

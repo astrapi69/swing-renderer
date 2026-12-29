@@ -54,6 +54,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import io.github.astrapi69.gen.tree.BaseTreeNode;
 import io.github.astrapi69.swing.renderer.tree.GenericTreeElement;
@@ -72,6 +73,8 @@ class LabelColorsOfTheLookAndFeelTest
 
 	private static final int SELECTED_ROW = 1;
 	private static final int OTHER_ROW = 2;
+
+	private static final Color BACKGROUND_OF_THE_TREE = new Color(0x7FB08A);
 
 	/** The looks and feels the labels are painted in */
 	enum Look
@@ -146,6 +149,33 @@ class LabelColorsOfTheLookAndFeelTest
 		assertPaintedAsTheTreeOfTheJdk(renderer, selected);
 	}
 
+	@ParameterizedTest(name = "{0}, selected: {1}")
+	@CsvSource({ "METAL, true", "METAL, false", "NIMBUS, true", "NIMBUS, false", "DARK, true",
+			"DARK, false" })
+	void label_ofANodeWithoutAValue_isPaintedAsTheTreeOfTheJdkPaintsIt(Look look, boolean selected)
+		throws Exception
+	{
+		look.set();
+
+		assertPaintedAsTheTreeOfTheJdk(new NewGenericBaseTreeNodeCellRenderer<>(), treeNodeOf(null),
+			selected);
+	}
+
+	@ParameterizedTest
+	@EnumSource(Look.class)
+	void label_showsTheBackgroundOfTheTree_whenItIsNotSelected(Look look) throws Exception
+	{
+		look.set();
+		SwingUtilities.invokeAndWait(() -> {
+			Map<String, Integer> colors = paintedColors(new NewGenericBaseTreeNodeCellRenderer<>(),
+				treeNode(), OTHER_ROW, BACKGROUND_OF_THE_TREE);
+
+			assertTrue(colors.containsKey(hex(BACKGROUND_OF_THE_TREE)), "painted: " + colors);
+			assertFalse(colors.containsKey(hex(UIManager.getColor("Tree.textBackground"))),
+				"painted: " + colors);
+		});
+	}
+
 	@Test
 	void label_hasTheColorsOfASubclass_whenItNamesItsOwn()
 	{
@@ -218,8 +248,12 @@ class LabelColorsOfTheLookAndFeelTest
 
 	private static BaseTreeNode<GenericTreeElement<String>, String> treeNode()
 	{
-		GenericTreeElement<String> element = GenericTreeElement.<String> builder().name("name")
-			.leaf(true).build();
+		return treeNodeOf(GenericTreeElement.<String> builder().name("name").leaf(true).build());
+	}
+
+	private static BaseTreeNode<GenericTreeElement<String>, String> treeNodeOf(
+		GenericTreeElement<String> element)
+	{
 		return BaseTreeNode.<GenericTreeElement<String>, String> builder().value(element)
 			.displayValue(TEXT).leaf(true).build();
 	}
@@ -228,23 +262,38 @@ class LabelColorsOfTheLookAndFeelTest
 		NewGenericBaseTreeNodeCellRenderer<String, String> renderer, boolean selected)
 		throws Exception
 	{
+		assertPaintedAsTheTreeOfTheJdk(renderer, treeNode(), selected);
+	}
+
+	private static void assertPaintedAsTheTreeOfTheJdk(
+		NewGenericBaseTreeNodeCellRenderer<String, String> renderer,
+		BaseTreeNode<GenericTreeElement<String>, String> node, boolean selected) throws Exception
+	{
 		int row = selected ? SELECTED_ROW : OTHER_ROW;
 		SwingUtilities.invokeAndWait(() -> {
-			Map<String, Integer> expected = paintedColors(new DefaultTreeCellRenderer(), TEXT, row);
+			Map<String, Integer> expected = paintedColors(new DefaultTreeCellRenderer(), TEXT, row,
+				null);
 			assertTrue(1 < expected.size(), "the tree of the JDK paints a text on a background");
-			assertEquals(expected, paintedColors(renderer, treeNode(), row));
+			assertEquals(expected, paintedColors(renderer, node, row, null));
 		});
 	}
 
-	/** The colors of the pixels behind the icon of a row, with how often each one is painted */
+	/**
+	 * The colors of the pixels behind the icon of a row, with how often each one is painted, in a
+	 * tree with the given background or, for null, with the one of the look and feel
+	 */
 	private static Map<String, Integer> paintedColors(TreeCellRenderer renderer, Object userObject,
-		int row)
+		int row, Color background)
 	{
 		DefaultMutableTreeNode root = new DefaultMutableTreeNode(userObject);
 		root.add(new DefaultMutableTreeNode(userObject));
 		root.add(new DefaultMutableTreeNode(userObject));
 		JTree tree = new JTree(root);
 		tree.setCellRenderer(renderer);
+		if (background != null)
+		{
+			tree.setBackground(background);
+		}
 		tree.setSize(tree.getPreferredSize());
 		tree.setSelectionRow(SELECTED_ROW);
 		BufferedImage image = new BufferedImage(tree.getWidth(), tree.getHeight(),
@@ -260,9 +309,14 @@ class LabelColorsOfTheLookAndFeelTest
 		{
 			for (int y = label.y; y < label.y + label.height; y++)
 			{
-				colors.merge(String.format("%06x", image.getRGB(x, y) & 0xFFFFFF), 1, Integer::sum);
+				colors.merge(hex(new Color(image.getRGB(x, y))), 1, Integer::sum);
 			}
 		}
 		return colors;
+	}
+
+	private static String hex(Color color)
+	{
+		return String.format("%06x", color.getRGB() & 0xFFFFFF);
 	}
 }

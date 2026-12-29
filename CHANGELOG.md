@@ -7,14 +7,19 @@ Version 3.4-SNAPSHOT
 FIXED:
 
 - `NewGenericBaseTreeNodeCellRenderer` draws its labels as the tree of the JDK does: in the colors of the
-  current look and feel, one that is set later included, and with the background of the selection. Up to
-  3.3 a selected label was blue and every other one black in every look and feel, which could hardly be
-  read in a dark one, nor a selected label in Nimbus. `getSelectedLabelForeground()` and
-  `getLabelForeground()` return null now, for the color of the look and feel; a subclass that overrides
-  them keeps its own colors. The labels of a disabled tree are drawn disabled (#29)
+  current look and feel, one that is set later included, and with the background of the selection, for a node
+  without a value as well. A row that is not selected shows the background of its tree. Up to 3.3 a selected
+  label was blue and every other one black in every look and feel, which could hardly be read in a dark one,
+  nor a selected label in Nimbus. `getSelectedLabelForeground()` and `getLabelForeground()` return null now,
+  for the color of the look and feel; a subclass that overrides them keeps its own colors, except in a
+  disabled tree, whose labels are drawn disabled now. The other tree renderers of this library draw as before
+  (#29)
 
 CHANGED:
 
+- the labels of `NewGenericBaseTreeNodeCellRenderer` have the font of their tree, up to 3.3 they had the one of
+  a label: `JTree.setFont` reaches them now, and in Metal their text is plain instead of bold. Their size
+  changes with it, by a few pixels in Metal and Nimbus (#29)
 - dependencies raised: commons-lang3 3.20.0 -> 3.22.0, component-model 2 -> 2.1, data-api 5 -> 5.1, gen-tree
   11.1 -> 11.1.2, icon-img-extensions 4.1 -> 4.2, swing-base-components 5.2.1 -> 5.3.1 and tree-api 2.1 -> 2.2.1;
   the tests run on JUnit 6.1.3, from the milestone 5.11.0-M2

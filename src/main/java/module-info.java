@@ -20,7 +20,7 @@
  */
 module swing.renderer.main
 {
-	requires lombok;
+	requires static lombok;
 	requires java.desktop;
 	requires component.model.main;
 	requires io.github.astrapisixtynine.data.api;

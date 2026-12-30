@@ -7,6 +7,7 @@ Version 3.5-SNAPSHOT
 CHANGED:
 
 - update of dependency gen-tree to new major version 12, which needs Java 25 as this library does
+- the javadoc jar holds no web fonts any more, which made it about 4 MB larger; the pages use the fonts of the system
 
 Version 3.4
 -------------

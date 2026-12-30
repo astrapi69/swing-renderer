@@ -17,6 +17,9 @@ FIXED:
   for the color of the look and feel; a subclass that overrides them keeps its own colors, except in a
   disabled tree, whose labels are drawn disabled now. The other tree renderers of this library draw as before
   (#29)
+- the module descriptor requires Lombok only to compile. Up to 3.3 it required it at run time as well, although no
+  POM names it, so an application on the module path had to bring it. component-model 2.1, which this library
+  depends on, still requires it
 
 CHANGED:
 

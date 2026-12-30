@@ -1,8 +1,11 @@
 ## Change log
 ----------------------
 
-Version 3.4-SNAPSHOT
+Version 3.4
 -------------
+
+The labels of `NewGenericBaseTreeNodeCellRenderer` follow the look and feel. Like 3.3 this version needs Java 25, and its
+public API is compatible with 3.3.
 
 FIXED:
 
@@ -23,6 +26,12 @@ CHANGED:
 - dependencies raised: commons-lang3 3.20.0 -> 3.22.0, component-model 2 -> 2.1, data-api 5 -> 5.1, gen-tree
   11.1 -> 11.1.2, icon-img-extensions 4.1 -> 4.2, swing-base-components 5.2.1 -> 5.3.1 and tree-api 2.1 -> 2.2.1;
   the tests run on JUnit 6.1.3, from the milestone 5.11.0-M2
+- two builds of one commit with the JDK `.sdkmanrc` names give the same bytes, in any directory, locale and time
+  zone: `scripts/check-reproducible.sh` builds a commit twice and compares the artifacts. For that the manifest of the
+  jar no longer names the build time, the operating system and the patch level of the JDK
+- the build compares the public API with the last release and fails on an incompatible change within a
+  major version
+- Gradle 9.9.4, from 9.7.0
 
 Version 3.3
 -------------

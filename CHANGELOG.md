@@ -4,6 +4,10 @@
 Version 3.5-SNAPSHOT
 -------------
 
+CHANGED:
+
+- update of dependency gen-tree to new major version 12, which needs Java 25 as this library does
+
 Version 3.4
 -------------
 
